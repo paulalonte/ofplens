@@ -693,6 +693,72 @@ check and per prompt version, so prompt or model changes are measured, not guess
   emails); Helm revisions are described with the image tag; README and runbook rows for the
   failed teardown and its recovery, `has no deployed releases`, DNS negative caching, a node
   replaced by AZ rebalancing, the missing email contact point and the two no-data dropdowns.
+
+---
+
+## Phase 9 — Flight logs
+
+> Design: [FLIGHT-LOGS.md](FLIGHT-LOGS.md). Record a flight in X-Plane 12 and see afterwards how
+> it went against the plan. Steps that need X-Plane are yours; tests never need it.
+
+### OFP-61 · The flight log plan
+- **Done when:** `docs/FLIGHT-LOGS.md` describes the feature, the two ways to record, the data
+  model, API and pages, and these tickets are written.
+
+### OFP-62 · Record fixture flights
+- `pnpm fixture:flight <name>`: a Node script you run on the sim PC while flying. It reads the
+  datarefs in FLIGHT-LOGS.md over X-Plane's WebSocket and saves every sample (10 Hz, both clocks)
+  to `fixtures/flights/<name>.json`. It contains no account data.
+- You record at least: a normal flight, one with a bounce or go-around, and one with a pause and
+  time acceleration. Use short hops.
+- **Done when:** the fixtures are committed, and the datarefs that don't work in your aircraft are
+  noted in FLIGHT-LOGS.md.
+
+### OFP-63 · Spike: X-Plane from the browser
+- A throwaway test page, served from the dev server and later from ofplens.app, that looks up
+  the datarefs and subscribes to them.
+- **Done when:** "Spike results" in FLIGHT-LOGS.md answers these questions, with the browser's
+  console output: does Chrome allow ofplens.app to reach `localhost:8086`, and after which
+  prompt? Does X-Plane accept the page's `Origin`? Can the REST lookup be read (CORS)? Does it
+  hold up for a 30-minute flight? Recorder A or B is decided, and the page is deleted.
+
+### OFP-64 · Finding the events
+- A `packages/flightlog` package with `detectEvents(samples)` (the state machine) and
+  `summarise(events, samples, plan?)` (times, fuel, landing, plan vs actual), both pure.
+- **Done when:** for each fixture flight, the tests check the off-blocks, takeoff, landing and
+  on-blocks times and the touchdown rate, which you confirm against what you saw in the sim.
+  Bounces, go-arounds, pauses and time acceleration are handled.
+
+### OFP-65 · Flight logs in the database and the API
+- `flight_logs` and `flight_log_samples` (migration), the routes in FLIGHT-LOGS.md, the
+  ownership check for `/api/flight-logs/:id`, limits, and abandoning a log after 30 minutes
+  without samples. Metrics with fixed labels.
+- **Done when:** a fixture flight uploaded in batches (with one batch sent twice) gives the same
+  summary as OFP-64; another pilot gets 404; the integration tests run on real Postgres.
+
+### OFP-66 · Flight log pages
+- `/flight-logs` and `/flight-logs/:logId` (events, plan vs actual, the landing), a nav entry,
+  links from the briefing and the history list, and dev sample logs from the fixtures.
+- **Done when:** the pages show a fixture flight with no X-Plane running, in kg and lbs, with
+  Zulu first, and a log without a plan shows only the measured part.
+
+### OFP-67 · The recorder
+- Option A or B, as the spike decided, plus a fake X-Plane (a WebSocket server replaying a
+  fixture) for tests and `pnpm e2e`. It reconnects if X-Plane restarts, and retries uploads.
+- **Done when:** an e2e test records a fixture flight through the fake X-Plane and opens its
+  log, and you record a real flight on ofplens.app from pushback to shutdown.
+
+### OFP-68 · The track on the map and the altitude profile
+- The flown track over the planned route (the phase 6 route map) and altitude over time against
+  the navlog's planned altitudes.
+- **Done when:** a fixture flight shows both, and a 3-hour flight's track loads quickly
+  (thinned out on the server).
+
+### OFP-69 · AI debrief (optional)
+- A short comment on the log by the agent, from the measured numbers only, with a guardrail that
+  every number in it exists in the log. Counted in the same daily briefing limits.
+- **Done when:** the debrief runs on the fixture flights with no guardrail failures, and its cost
+  is measured with `briefing:try`-style runs (paid runs are confirmed first).
 ---
 
 ## Later phases (not ticketed yet)
@@ -700,4 +766,4 @@ check and per prompt version, so prompt or model changes are measured, not guess
 | Next | Summary |
 | --- | --- |
 | 3b Deploy | Steps in [DEPLOYMENT.md](DEPLOYMENT.md): containers, Helm on kind, logins, Terraform + EKS, HTTPS, CI/CD, safety nets |
-| 8 MCP | The `packages/agent` tools exposed to Claude Desktop / Claude Code |
+| 8 MCP | The `packages/agent` tools exposed to Claude Desktop / Claude Code (after phase 9) |

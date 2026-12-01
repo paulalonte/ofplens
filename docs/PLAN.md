@@ -85,14 +85,15 @@ The agentic layer reads the same database as the deterministic layer but never w
 
 ## Phased roadmap
 
-Nine phases plus a deploy step (3b), each a usable vertical slice that ends with tests green and its acceptance criteria shown working. Phases 0–3 are pure frontend and backend work; AI starts only in phase 5, once the data is solid.
+Ten phases plus a deploy step (3b), each a usable vertical slice that ends with tests green and its acceptance criteria shown working. Phases 0–3 are pure frontend and backend work; AI starts only in phase 5, once the data is solid.
 
 ```
 Foundation:   0 Setup · 1 Fixture briefing UI · 2 Load latest OFP · 3 Postgres + history · 3b Deploy to AWS
 Live data:    4 Live weather
    ── Gate: import and history solid, then start AI ──
 Agent:        5 AI briefing · 6 Route hazards · 7 Evals + tracing
-Distribution: 8 MCP server · Stretch: X-Plane live tracking
+Flying:       9 Flight logs from X-Plane 12 (before 8)
+Distribution: 8 MCP server
 ```
 
 ### Phase 0 — Project setup
@@ -167,9 +168,10 @@ Fargate plan was dropped because learning Kubernetes, Helm and Terraform is part
 - `apps/mcp` exposing the same tools plus `list_flight_plans` and `import_latest_plan`.
 - **Done when:** asking Claude Desktop "brief me on my latest flight" works end to end.
 
-### Stretch — Live flight with X-Plane 12
+### Phase 9 — Flight logs from X-Plane 12
 
-- Read position, fuel and altitude from X-Plane's local web API; compare actual against plan during the flight (websockets, background jobs).
+- Record a flight from X-Plane's local web API, pushback to shutdown, and compare it with the plan afterwards: times, fuel, the landing, the track. Comes before phase 8. Design: [FLIGHT-LOGS.md](FLIGHT-LOGS.md); tickets OFP-61 to OFP-69.
+- **Done when:** a real flight recorded on ofplens.app shows its events, plan vs actual and track on its log page.
 
 ## Data model
 
