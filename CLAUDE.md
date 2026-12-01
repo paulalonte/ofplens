@@ -2,7 +2,7 @@
 
 A web app that imports a SimBrief OFP, shows a pilot briefing, and keeps a flight plan
 history in Postgres. **For flight simulation (X-Plane 12) only.** The plan is in
-`docs/PLAN.md`; work is tracked as tickets in `docs/TICKETS.md`.
+`docs/PLAN.md` (flight logs, phase 9: `docs/FLIGHT-LOGS.md`); work is tracked as tickets in `docs/TICKETS.md`.
 
 ## Setup
 
