@@ -7,7 +7,7 @@ import {
 } from '../../../components/briefing/TakeoffLandingCard';
 
 /**
- * The takeoff & landing card with the wind, temperature and QNH now: the latest live METAR at
+ * The takeoff and landing cards with the wind, temperature and QNH now: the latest live METAR at
  * the departure and destination, from the same weather the page refreshes (so it updates
  * with it).
  */

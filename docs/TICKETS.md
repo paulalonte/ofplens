@@ -696,7 +696,8 @@ check and per prompt version, so prompt or model changes are measured, not guess
 
 ### OFP-70 · A wider page
 - **Done when:** pages use up to 1280 px instead of 1024 px (`max-w-7xl` in the root layout), so the
-  briefing cards and the navlog have more room, with no sideways scroll on a phone.
+  briefing cards and the navlog have more room, with no sideways scroll on a phone; takeoff and
+  landing are two cards side by side instead of one.
 
 ---
 
