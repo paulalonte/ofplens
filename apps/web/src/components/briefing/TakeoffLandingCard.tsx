@@ -31,7 +31,7 @@ interface Props {
 }
 
 /**
- * The planned runways with their conditions and wind components. On a saved plan the latest
+ * The planned runways with their conditions and wind components, one card each. On a saved plan the latest
  * METAR gives the main values (wind, components, temperature, QNH) with SimBrief's values at
  * dispatch under them as "Before"; without a METAR, and on sample pages, SimBrief's only.
  * Every number comes from the OFP or is worked out in code. Setup (flaps, speeds, weights) is
@@ -39,43 +39,42 @@ interface Props {
  */
 export function TakeoffLandingCard({ plan, live }: Props) {
   const { performance } = plan;
-  if (!performance) return null;
+  if (!performance || (!performance.takeoff && !performance.landing)) return null;
 
+  const source = live
+    ? 'Latest METAR · Before = SimBrief at dispatch'
+    : 'SimBrief planning at dispatch';
   return (
-    <Card
-      title="Takeoff & landing"
-      aside={
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          {live ? 'Latest METAR · Before = SimBrief at dispatch' : 'SimBrief planning at dispatch'}
-        </span>
-      }
-    >
-      <div className="grid gap-6 md:grid-cols-2">
-        {performance.takeoff && (
-          <Phase
-            label="Takeoff"
-            phase={performance.takeoff}
-            live={live ? live.takeoff : undefined}
-          />
-        )}
-        {performance.landing && (
-          <Phase
-            label="Landing"
-            phase={performance.landing}
-            live={live ? live.landing : undefined}
-          />
-        )}
-      </div>
-    </Card>
+    <div className="grid gap-4 md:grid-cols-2">
+      {performance.takeoff && (
+        <Phase
+          label="Takeoff"
+          source={source}
+          phase={performance.takeoff}
+          live={live ? live.takeoff : undefined}
+        />
+      )}
+      {performance.landing && (
+        <Phase
+          label="Landing"
+          source={source}
+          phase={performance.landing}
+          live={live ? live.landing : undefined}
+        />
+      )}
+    </div>
   );
 }
 
 function Phase({
   label,
+  source,
   phase,
   live,
 }: {
-  label: string;
+  label: 'Takeoff' | 'Landing';
+  /** Where the values come from, shown in the card's title row. */
+  source: string;
   phase: TakeoffPlan | LandingPlan;
   /** Undefined on pages without live weather; null when there is no live METAR. */
   live: LiveConditions | null | undefined;
@@ -88,69 +87,74 @@ function Phase({
     live?.wind && phase.trueCourseDeg !== null ? runwayWind(live.wind, phase.trueCourseDeg) : null;
 
   return (
-    <section aria-label={`${label} runway`} className="min-w-0">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h3 className="text-base font-semibold">
-          {label}{' '}
-          <span className="font-mono text-xl font-bold tracking-tight">
+    <Card
+      title={label}
+      className="min-w-0"
+      aside={
+        <span className="text-right text-xs text-slate-500 dark:text-slate-400">{source}</span>
+      }
+    >
+      <section aria-label={`${label} runway`}>
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h3 className="font-mono text-xl font-bold tracking-tight">
             {[phase.airportIcao, phase.runway].filter(Boolean).join(' ')}
-          </span>
-        </h3>
-        {phase.surface && <SurfaceBadge surface={phase.surface} />}
-        {live !== undefined && (
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {live?.observedAt ? `METAR ${formatZulu(live.observedAt)}` : 'No live METAR'}
-          </span>
-        )}
-      </div>
-      <dl>
-        <NowFirst
-          label="Wind"
-          planned={
-            phase.windDirDeg !== null && phase.windSpeedKt !== null
-              ? `${deg(phase.windDirDeg)} / ${phase.windSpeedKt} kt`
-              : null
-          }
-          now={live?.wind ? describeWind(live.wind) : null}
-        />
-        {now ? (
+          </h3>
+          {phase.surface && <SurfaceBadge surface={phase.surface} />}
+          {live !== undefined && (
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {live?.observedAt ? `METAR ${formatZulu(live.observedAt)}` : 'No live METAR'}
+            </span>
+          )}
+        </div>
+        <dl>
           <NowFirst
-            label={(now.headwindKt ?? 0) < 0 ? 'Tailwind' : 'Headwind'}
-            planned={describePlannedAlong(phase.headwindKt)}
-            now={now.headwindKt === null ? 'variable' : `${Math.abs(now.headwindKt)} kt`}
-            worse={tailwindWorse(phase, now)}
+            label="Wind"
+            planned={
+              phase.windDirDeg !== null && phase.windSpeedKt !== null
+                ? `${deg(phase.windDirDeg)} / ${phase.windSpeedKt} kt`
+                : null
+            }
+            now={live?.wind ? describeWind(live.wind) : null}
           />
-        ) : (
-          phase.headwindKt !== null && (
-            <Line label={phase.headwindKt < 0 ? 'Tailwind' : 'Headwind'}>
-              {`${Math.abs(phase.headwindKt)} kt`}
-            </Line>
-          )
-        )}
-        <NowFirst
-          label="Crosswind"
-          planned={crosswind(phase.crosswindKt, phase.crosswindFrom)}
-          now={now && describeCrosswind(now)}
-          worse={now !== null && crosswindWorse(phase, now)}
-        />
-        <NowFirst
-          label="Temperature"
-          planned={phase.temperatureC === null ? null : `${phase.temperatureC}°C`}
-          now={live?.temperatureC == null ? null : `${live.temperatureC}°C`}
-        />
-        <NowFirst
-          label="QNH"
-          planned={phase.altimeterInHg === null ? null : formatAltimeter(phase.altimeterInHg)}
-          now={live?.altimeterInHg == null ? null : formatAltimeter(live.altimeterInHg)}
-        />
-        <Line label="Runway">
-          {join([
-            length,
-            phase.magneticCourseDeg !== null && `course ${deg(phase.magneticCourseDeg)}`,
-          ])}
-        </Line>
-      </dl>
-    </section>
+          {now ? (
+            <NowFirst
+              label={(now.headwindKt ?? 0) < 0 ? 'Tailwind' : 'Headwind'}
+              planned={describePlannedAlong(phase.headwindKt)}
+              now={now.headwindKt === null ? 'variable' : `${Math.abs(now.headwindKt)} kt`}
+              worse={tailwindWorse(phase, now)}
+            />
+          ) : (
+            phase.headwindKt !== null && (
+              <Line label={phase.headwindKt < 0 ? 'Tailwind' : 'Headwind'}>
+                {`${Math.abs(phase.headwindKt)} kt`}
+              </Line>
+            )
+          )}
+          <NowFirst
+            label="Crosswind"
+            planned={crosswind(phase.crosswindKt, phase.crosswindFrom)}
+            now={now && describeCrosswind(now)}
+            worse={now !== null && crosswindWorse(phase, now)}
+          />
+          <NowFirst
+            label="Temperature"
+            planned={phase.temperatureC === null ? null : `${phase.temperatureC}°C`}
+            now={live?.temperatureC == null ? null : `${live.temperatureC}°C`}
+          />
+          <NowFirst
+            label="QNH"
+            planned={phase.altimeterInHg === null ? null : formatAltimeter(phase.altimeterInHg)}
+            now={live?.altimeterInHg == null ? null : formatAltimeter(live.altimeterInHg)}
+          />
+          <Line label="Runway">
+            {join([
+              length,
+              phase.magneticCourseDeg !== null && `course ${deg(phase.magneticCourseDeg)}`,
+            ])}
+          </Line>
+        </dl>
+      </section>
+    </Card>
   );
 }
 

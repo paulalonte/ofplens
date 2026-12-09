@@ -17,11 +17,15 @@ describe('<TakeoffLandingCard />', () => {
   it('shows the KSFO 01R and KJFK 31R conditions as SimBrief planned them, ending at Runway', () => {
     render(<TakeoffLandingCard plan={fixturePlan('ksfo-kjfk-b739-lbs')} />);
 
-    const card = screen.getByRole('region', { name: 'Takeoff & landing' });
-    expect(card).toHaveTextContent('SimBrief planning at dispatch');
+    // Two cards, each saying where its values come from.
+    for (const name of ['Takeoff', 'Landing']) {
+      expect(screen.getByRole('region', { name })).toHaveTextContent(
+        'SimBrief planning at dispatch',
+      );
+    }
 
     const takeoff = screen.getByRole('region', { name: 'Takeoff runway' });
-    expect(within(takeoff).getByRole('heading')).toHaveTextContent('Takeoff KSFO 01R');
+    expect(within(takeoff).getByRole('heading')).toHaveTextContent('KSFO 01R');
     expect(within(takeoff).getByText('wet')).toBeInTheDocument();
     expect(rows('Takeoff runway')).toEqual({
       Wind: '306° / 12 kt',
@@ -43,7 +47,7 @@ describe('<TakeoffLandingCard />', () => {
 
     // Setup is left to the aircraft.
     for (const gone of ['Flaps', 'V1', 'VREF', 'ILS', 'weight', 'Landing distance']) {
-      expect(card).not.toHaveTextContent(gone);
+      expect(document.body).not.toHaveTextContent(gone);
     }
   });
 

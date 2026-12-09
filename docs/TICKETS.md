@@ -694,6 +694,11 @@ check and per prompt version, so prompt or model changes are measured, not guess
   failed teardown and its recovery, `has no deployed releases`, DNS negative caching, a node
   replaced by AZ rebalancing, the missing email contact point and the two no-data dropdowns.
 
+### OFP-70 · A wider page
+- **Done when:** pages use up to 1280 px instead of 1024 px (`max-w-7xl` in the root layout), so the
+  briefing cards and the navlog have more room, with no sideways scroll on a phone; takeoff and
+  landing are two cards side by side instead of one.
+
 ---
 
 ## Phase 9 — Flight logs

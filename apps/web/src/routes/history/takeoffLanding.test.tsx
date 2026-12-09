@@ -59,7 +59,7 @@ describe('Saved plan: takeoff & landing with the conditions now', () => {
       '3 kt',
     );
     expect(tailwind).toHaveClass('text-amber-700');
-    expect(screen.getByRole('region', { name: 'Takeoff & landing' })).toHaveTextContent(
+    expect(screen.getByRole('region', { name: 'Landing' })).toHaveTextContent(
       'Latest METAR · Before = SimBrief at dispatch',
     );
   });
